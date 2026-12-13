@@ -12,7 +12,7 @@ import { BaseOptions } from '../../lib/types/base-options.js';
 import { ConfigGenerator } from '../config/index.js';
 import { DevcontainerGenerator } from '../devcontainer/index.js';
 import { EditorConfigGenerator } from '../editorconfig/index.js';
-import { GitConfigGenerator } from '../gitconfig/index.js';
+import { GitGenerator } from '../git/index.js';
 import { ReadmeGenerator } from '../readme/index.js';
 
 const VSCODE_TEMPLATES = {
@@ -26,7 +26,7 @@ const DEFAULT_FEATURES: Partial<BaseFeatures> = {
 
 const COMPOSITES = [
   { name: 'editorconfig', generatorClass: EditorConfigGenerator },
-  { name: 'gitconfig', generatorClass: GitConfigGenerator },
+  { name: 'git', generatorClass: GitGenerator },
   { name: 'readme', generatorClass: ReadmeGenerator },
   { name: 'devcontainer', generatorClass: DevcontainerGenerator },
   { name: 'config', generatorClass: ConfigGenerator },

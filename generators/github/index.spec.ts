@@ -40,6 +40,10 @@ const run = (options: Record<string, unknown> = {}) => {
     .withOptions(withGitClient)
     .withGenerators([
       [join(__dirname, '../git/index.js'), { namespace: '@sektek/base:git' }],
+      [
+        join(__dirname, '../gitconfig/index.js'),
+        { namespace: '@sektek/base:gitconfig' },
+      ],
       [join(__dirname, 'index.js'), { namespace: '@sektek/base:github' }],
     ]);
 };

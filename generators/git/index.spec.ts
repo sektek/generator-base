@@ -1,4 +1,5 @@
 import { dirname, join } from 'path';
+import { existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 
 import { ProviderFn, getComponent } from '@sektek/utility-belt';
@@ -8,6 +9,7 @@ import { helper } from '@sektek/generator-test';
 import sinonChai from 'sinon-chai';
 
 import { GitClient } from '../../lib/git/client.js';
+import { GitConfigGenerator } from '../gitconfig/index.js';
 import { GithubGenerator } from '../github/index.js';
 
 import { GitGenerator } from './index.js';
@@ -61,6 +63,10 @@ const run = (options: Record<string, unknown> = {}) =>
     .withOptions(options)
     .withGenerators([
       [join(__dirname, 'index.js'), { namespace: '@sektek/base:git' }],
+      [
+        join(__dirname, '../gitconfig/index.js'),
+        { namespace: '@sektek/base:gitconfig' },
+      ],
       [
         join(__dirname, '../github/index.js'),
         { namespace: '@sektek/base:github' },
@@ -126,9 +132,36 @@ describe('@sektek/base:git', function () {
     });
   });
 
+  it('writes .gitignore and .gitattributes through gitconfig', async function () {
+    const { fs } = await run({ gitClient: fakeGitClient(true) });
+    expect(fs.exists('.gitignore')).to.be.true;
+    expect(fs.exists('.gitattributes')).to.be.true;
+  });
+
+  it('has written .gitignore and .gitattributes to disk before it commits', async function () {
+    const onDisk: boolean[] = [];
+    const gitClient = fakeGitClient(false);
+    gitClient.commitAll.callsFake(async (cwd: string) => {
+      onDisk.push(
+        existsSync(join(cwd, '.gitignore')),
+        existsSync(join(cwd, '.gitattributes')),
+      );
+    });
+    await run({ gitClient });
+    expect(gitClient.commitAll).to.have.been.calledOnce;
+    expect(onDisk).to.deep.equal([true, true]);
+  });
+
+  it('writes no git config files when gitInit is false', async function () {
+    const { fs } = await run({ gitInit: false });
+    expect(fs.exists('.gitignore')).to.be.false;
+    expect(fs.exists('.gitattributes')).to.be.false;
+  });
+
   describe('composites()', function () {
-    it('composes github', function () {
+    it('composes gitconfig, then github', function () {
       expect(GitGenerator.composites()).to.deep.equal([
+        { name: 'gitconfig', generatorClass: GitConfigGenerator },
         { name: 'github', generatorClass: GithubGenerator },
       ]);
     });
