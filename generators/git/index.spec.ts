@@ -1,4 +1,5 @@
 import { dirname, join } from 'path';
+import { existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 
 import { ProviderFn, getComponent } from '@sektek/utility-belt';
@@ -135,6 +136,20 @@ describe('@sektek/base:git', function () {
     const { fs } = await run({ gitClient: fakeGitClient(true) });
     expect(fs.exists('.gitignore')).to.be.true;
     expect(fs.exists('.gitattributes')).to.be.true;
+  });
+
+  it('has written .gitignore and .gitattributes to disk before it commits', async function () {
+    const onDisk: boolean[] = [];
+    const gitClient = fakeGitClient(false);
+    gitClient.commitAll.callsFake(async (cwd: string) => {
+      onDisk.push(
+        existsSync(join(cwd, '.gitignore')),
+        existsSync(join(cwd, '.gitattributes')),
+      );
+    });
+    await run({ gitClient });
+    expect(gitClient.commitAll).to.have.been.calledOnce;
+    expect(onDisk).to.deep.equal([true, true]);
   });
 
   it('writes no git config files when gitInit is false', async function () {
