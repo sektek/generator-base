@@ -56,10 +56,19 @@ describe('@sektek/base:workspace', function () {
     expect(fs.exists('.editorconfig')).to.be.true;
   });
 
-  it('composes the gitconfig generator', async function () {
-    const { fs } = await run();
+  it('writes git config files through git when gitInit is true', async function () {
+    const { fs } = await run({
+      gitInit: true,
+      gitClient: { isRepoInitialized: async () => true },
+    });
     expect(fs.exists('.gitignore')).to.be.true;
     expect(fs.exists('.gitattributes')).to.be.true;
+  });
+
+  it('writes no git config files when gitInit is false', async function () {
+    const { fs } = await run();
+    expect(fs.exists('.gitignore')).to.be.false;
+    expect(fs.exists('.gitattributes')).to.be.false;
   });
 
   it('composes readme and appends the Changes Required checklist after it', async function () {
@@ -105,7 +114,6 @@ describe('@sektek/base:workspace', function () {
       ).to.deep.equal([
         'editorconfig',
         'git',
-        'gitconfig',
         'readme',
         'devcontainer',
         'config',

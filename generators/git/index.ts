@@ -5,6 +5,7 @@ import { BaseConfig } from '../../lib/types/base-config.js';
 import { BaseFeatures } from '../../lib/types/base-features.js';
 import { BaseGenerator } from '../../lib/base-generator.js';
 import { BaseOptions } from '../../lib/types/base-options.js';
+import { GitConfigGenerator } from '../gitconfig/index.js';
 import { GithubGenerator } from '../github/index.js';
 
 const DEFAULT_FEATURES: Partial<BaseFeatures> = {
@@ -19,7 +20,10 @@ export type GitGeneratorOptions = BaseOptions & {
   gitClient?: GitClient;
 };
 
+// gitconfig is composed here, not by app/workspace, so a run with
+// gitInit: false writes no .gitignore/.gitattributes either.
 const COMPOSITES = [
+  { name: 'gitconfig', generatorClass: GitConfigGenerator },
   { name: 'github', generatorClass: GithubGenerator },
 ] satisfies Composite[];
 
