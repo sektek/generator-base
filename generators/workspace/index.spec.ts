@@ -11,29 +11,39 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const generator = join(__dirname, 'index.js');
 
-const run = () =>
-  helper.run(generator).withGenerators([
-    [
-      join(__dirname, '../config/index.js'),
-      { namespace: '@sektek/base:config' },
-    ],
-    [
-      join(__dirname, '../devcontainer/index.js'),
-      { namespace: '@sektek/base:devcontainer' },
-    ],
-    [
-      join(__dirname, '../editorconfig/index.js'),
-      { namespace: '@sektek/base:editorconfig' },
-    ],
-    [
-      join(__dirname, '../gitconfig/index.js'),
-      { namespace: '@sektek/base:gitconfig' },
-    ],
-    [
-      join(__dirname, '../readme/index.js'),
-      { namespace: '@sektek/base:readme' },
-    ],
-  ]);
+// gitInit: false — these tests are about composition, not git's own behavior
+// (covered by its own mocked spec); a real taskEnd would run `git init`.
+const run = (options: Record<string, unknown> = {}) =>
+  helper
+    .run(generator)
+    .withOptions({ gitInit: false, ...options })
+    .withGenerators([
+      [
+        join(__dirname, '../config/index.js'),
+        { namespace: '@sektek/base:config' },
+      ],
+      [
+        join(__dirname, '../devcontainer/index.js'),
+        { namespace: '@sektek/base:devcontainer' },
+      ],
+      [
+        join(__dirname, '../editorconfig/index.js'),
+        { namespace: '@sektek/base:editorconfig' },
+      ],
+      [join(__dirname, '../git/index.js'), { namespace: '@sektek/base:git' }],
+      [
+        join(__dirname, '../gitconfig/index.js'),
+        { namespace: '@sektek/base:gitconfig' },
+      ],
+      [
+        join(__dirname, '../github/index.js'),
+        { namespace: '@sektek/base:github' },
+      ],
+      [
+        join(__dirname, '../readme/index.js'),
+        { namespace: '@sektek/base:readme' },
+      ],
+    ]);
 
 describe('@sektek/base:workspace', function () {
   it('generates using WorkspaceGenerator', async function () {
@@ -83,12 +93,18 @@ describe('@sektek/base:workspace', function () {
     expect(fs.exists('gen.config.yaml')).to.be.true;
   });
 
+  it('composes the git generator, whose options surface as prompts', function () {
+    const names = WorkspaceGenerator.prompts().map(p => p.name);
+    expect(names).to.include.members(['gitInit', 'createRepo']);
+  });
+
   describe('composites()', function () {
     it('lists the composed generators, in order', function () {
       expect(
         WorkspaceGenerator.composites().map(({ name }) => name),
       ).to.deep.equal([
         'editorconfig',
+        'git',
         'gitconfig',
         'readme',
         'devcontainer',
