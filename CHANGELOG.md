@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.21.2](https://github.com/sektek/generator-base/compare/v0.21.1...v0.21.2) (2026-12-13)
+
+### Bug Fixes
+
+* **generator-base:** workspace generator doesn't compose @sektek/base:git ([#42](https://github.com/sektek/generator-base/issues/42)) ([56c2dfc](https://github.com/sektek/generator-base/commit/56c2dfc45d3c1c3ab396d67b630b548a708f17cb))
+
 ## [0.21.1](https://github.com/sektek/generator-base/compare/v0.21.0...v0.21.1) (2026-11-22)
 
 ### Bug Fixes
